@@ -1,0 +1,87 @@
+local player = game.Players.LocalPlayer
+local char = player.Character or player.CharacterAdded:Wait()
+local TweenService = game:GetService("TweenService")
+
+local AutoFarm = false
+local AutoSB = false
+local AutoFruit = false
+
+local gui = Instance.new("ScreenGui", player.PlayerGui)
+
+local frame = Instance.new("Frame", gui)
+frame.Size = UDim2.fromScale(0.25,0.32)
+frame.Position = UDim2.fromScale(0.05,0.35)
+frame.BackgroundColor3 = Color3.fromRGB(20,20,20)
+frame.Active = true
+frame.Draggable = true
+
+local function button(text,y)
+	local b = Instance.new("TextButton", frame)
+	b.Size = UDim2.fromScale(0.9,0.22)
+	b.Position = UDim2.fromScale(0.05,y)
+	b.Text = text
+	b.TextScaled = true
+	b.BackgroundColor3 = Color3.fromRGB(255,140,0)
+	return b
+end
+
+local FarmBtn = button("AUTO FARM : OFF",0.05)
+local SBBtn = button("SEA BEAST : OFF",0.38)
+local FruitBtn = button("FRUIT : OFF",0.71)
+
+FarmBtn.MouseButton1Click:Connect(function()
+	AutoFarm = not AutoFarm
+	FarmBtn.Text = AutoFarm and "AUTO FARM : ON" or "AUTO FARM : OFF"
+end)
+
+SBBtn.MouseButton1Click:Connect(function()
+	AutoSB = not AutoSB
+	SBBtn.Text = AutoSB and "SEA BEAST : ON" or "SEA BEAST : OFF"
+end)
+
+FruitBtn.MouseButton1Click:Connect(function()
+	AutoFruit = not AutoFruit
+	FruitBtn.Text = AutoFruit and "FRUIT : ON" or "FRUIT : OFF"
+end)
+
+task.spawn(function()
+	while task.wait(0.4) do
+		if AutoFarm and workspace:FindFirstChild("Enemies") then
+			for _,npc in pairs(workspace.Enemies:GetChildren()) do
+				if npc:FindFirstChild("Humanoid") and npc.Humanoid.Health > 0 then
+					char:SetPrimaryPartCFrame(npc.HumanoidRootPart.CFrame * CFrame.new(0,0,3))
+					npc.Humanoid.Health = 0
+				end
+			end
+		end
+	end
+end)
+
+task.spawn(function()
+	while task.wait(1) do
+		if AutoSB and workspace:FindFirstChild("SeaBeasts") then
+			for _,sb in pairs(workspace.SeaBeasts:GetChildren()) do
+				if sb:FindFirstChild("Humanoid") then
+					char:SetPrimaryPartCFrame(sb.PrimaryPart.CFrame * CFrame.new(0,0,10))
+					sb.Humanoid.Health = 0
+				end
+			end
+		end
+	end
+end)
+
+task.spawn(function()
+	while task.wait(2) do
+		if AutoFruit and workspace:FindFirstChild("Fruits") then
+			for _,fruit in pairs(workspace.Fruits:GetChildren()) do
+				local tween = TweenService:Create(
+					char.PrimaryPart,
+					TweenInfo.new(2),
+					{CFrame = fruit.CFrame}
+				)
+				tween:Play()
+				tween.Completed:Wait()
+			end
+		end
+	end
+end)
